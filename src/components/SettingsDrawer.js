@@ -23,6 +23,7 @@ export function SettingsDrawer({ store, open, onClose }) {
   const [certDirty, setCertDirty] = useState(false);
   const [saved, setSaved] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (open) {
@@ -30,6 +31,7 @@ export function SettingsDrawer({ store, open, onClose }) {
       setSaved(false);
       setSaveFailed(false);
       setCertDirty(false);
+      setCert("");
       store.loadCert().then(setCert).catch(() => {});
     }
   }, [open]);
@@ -42,14 +44,19 @@ export function SettingsDrawer({ store, open, onClose }) {
   };
 
   const save = async () => {
+    if (saving) return;
+    setSaving(true);
     try {
       await store.saveBackend(form);
       if (certDirty) await store.saveCert(cert);
       setSaved(true);
+      setCertDirty(false);
       setSaveFailed(false);
     } catch (_) {
       setSaveFailed(true);
       setSaved(false);
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -133,7 +140,7 @@ export function SettingsDrawer({ store, open, onClose }) {
         </div>
 
         <div style={{ display: "flex", alignItems: "center", gap: "var(--sp-3)", padding: "var(--sp-4)", borderTop: "1px solid var(--hairline)" }}>
-          <Button clip onClick={save}>SAVE &amp; RECONNECT</Button>
+          <Button clip onClick={save} disabled={saving}>SAVE &amp; RECONNECT</Button>
           {saved && <span style={{ ...MONO, fontSize: 11, color: "var(--green)" }}>WRITTEN · {stamp()}</span>}
           {saveFailed && <span style={{ ...MONO, fontSize: 11, color: "var(--red)" }}>SAVE FAILED</span>}
         </div>
