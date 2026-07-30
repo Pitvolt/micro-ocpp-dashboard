@@ -374,7 +374,8 @@ const TONES_PILL = {
   ERROR:       ["var(--red)",    "var(--red-dim)"],
   URGENT:      ["var(--red)",    "var(--red-dim)"],
   REJECTED:    ["var(--red)",    "var(--red-dim)"],
-  APPROVED:    ["var(--gold)",   "var(--gold-dim)"]
+  APPROVED:    ["var(--gold)",   "var(--gold-dim)"],
+  INFO:        ["var(--ice)",    "var(--ice-dim)"]
 };
 
 /* Status pill: dot + uppercase mono label. Live device / action state. */
