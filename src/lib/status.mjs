@@ -1,0 +1,21 @@
+export const STATUS_LABEL = {
+  Available: ["AVAILABLE", "text"],
+  Preparing: ["CAR CONNECTED", "ice"],
+  Charging: ["CHARGING", "green"],
+  SuspendedEV: ["PAUSED BY CAR", "amber"],
+  SuspendedEVSE: ["PAUSED BY CHARGER", "amber"],
+  Finishing: ["SESSION ENDING", "ice"],
+  Faulted: ["FAULT", "red"],
+};
+
+// tone key → StatusPill palette name (ds.js StatusPill TONES)
+export const PILL_TONE = { text: "OFFLINE", green: "ONLINE", amber: "PENDING", red: "ERROR", ice: "APPROVED" };
+
+export function statusLabel(status) {
+  if (!status) return ["UNKNOWN", "text"];
+  return STATUS_LABEL[status] || [String(status).toUpperCase(), "text"];
+}
+
+export function isActiveStatus(status) {
+  return status === "Charging";
+}
