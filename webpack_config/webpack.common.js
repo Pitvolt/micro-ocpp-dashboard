@@ -45,6 +45,10 @@ module.exports = {
                 use: ['@svgr/webpack'],
             },
             {
+                test: /\.woff2$/,
+                type: "asset/inline",
+            },
+            {
                 test: /\.(png|jpe?g|gif|woff|eot|ttf)$/i,
                 use: [{ loader: "file-loader" }],
             },

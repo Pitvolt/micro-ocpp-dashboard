@@ -1,88 +1,62 @@
-import { h, Component, createContext  } from "preact";
+import { h } from "preact";
+import { useEffect, useReducer, useState } from "preact/hooks";
+import { TopStrip } from "./TopStrip";
+import { Trace } from "./Trace";
+import { Bay } from "./Bay";
+import { SettingsDrawer } from "./SettingsDrawer";
+import { MonoStat, Chip, LABEL, MONO } from "./ds";
+import { isActiveStatus } from "../lib/status.mjs";
+import { kw, pad2 } from "../lib/format.mjs";
+import IForbidden from "./icons/IForbidden.svg";
 
+export default function App({ store }) {
+  const [, bump] = useReducer((n) => n + 1, 0);
+  const [open, setOpen] = useState(false);
 
-import Sidebar from "./Layout.Sidebar.js";
-import Network from "./Path.Network.js";
-import Security from "./Path.Security.js";
-import Header from "./Layout.Header.js";
-import Status from "./Path.Status.js";
-import Websocket16 from "./Path.Websocket16.js";
-import Station from "./Path.Station.js";
-import Connectors from "./Path.Connectors.js";
+  useEffect(() => {
+    const unsub = store.subscribe(bump);
+    store.init().then(() => store.pollFast()).catch(() => store.markLink(false));
+    const fast = setInterval(() => store.pollFast(), 1000);
+    const slow = setInterval(() => store.pollSlow(), 5000);
+    return () => { unsub(); clearInterval(fast); clearInterval(slow); };
+  }, []);
 
+  const cs = store.state.connectors;
+  const down = store.state.link === "down";
+  const active = cs.filter((c) => isActiveStatus(c.chargePointStatus)).length;
+  const total = cs.reduce((a, c) => a + (c.power || 0), 0);
+  const energy = cs.reduce((a, c) => a + (c.energy || 0), 0);
 
-const Path = createContext()
-
-export default class App extends Component {
-
-    constructor() {
-        super();
-        this.state = {
-            path : "status"
-        }
-    }
-    navigation(){
-        return {
-            setPath:(newPath)=>{
-                this.setState({path:newPath});
-            },
-            path:this.state.path,
-            closeSidebarMobile:()=>{
-                this.closeSidebarMobile()
-            }
-        }
-    }
-
-    currentView(){
-        return this.view(this.state.path)
-    }
-
-    toggleSidebar(){
-        document.querySelector(".sidebar").classList.toggle("show-mobile");
-    }
-
-    closeSidebarMobile(){
-        document.querySelector(".sidebar").classList.remove("show-mobile");
-    }
-
-    view(path){
-        switch(path){
-            case "status":
-                return (
-                    <Status nav={this.navigation()} />
-                )
-            case "websocket16":
-                return (
-                    <Websocket16 nav={this.navigation()} />
-                )
-            case "station":
-                return (
-                    <Station nav={this.navigation()} />
-                )
-            case "connectors":
-                return (
-                    <Connectors nav={this.navigation()} />
-                )
-            case "network":
-                return (
-                    <Network nav={this.navigation()} />
-                )
-            case "security":
-                return (
-                    <Security nav={this.navigation()} />
-                )
-        }  
-    }
-
-    render(){
-        return (
-            <div class="app">
-                <Header toggleSidebar={this.toggleSidebar}></Header>
-                <Sidebar nav={this.navigation()}></Sidebar>
-                <main>
-                    {this.currentView()}
-                </main>
-            </div>
-        )
-    }
+  return (
+    <div className="hud-grid-bg" style={{ minHeight: "100vh", background: "var(--bg-0)" }}>
+      <TopStrip store={store} onSettings={() => setOpen(true)} />
+      {down && (
+        <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px var(--sp-4)", background: "var(--red-dim)", borderBottom: "1px solid var(--red)" }}>
+          <IForbidden style={{ width: 14, height: 14 }} />
+          <span style={{ ...MONO, fontSize: 11, color: "var(--red)", letterSpacing: "0.06em" }}>
+            SIMULATOR UNREACHABLE · SHOWING LAST KNOWN STATE · RETRYING EVERY 1S
+          </span>
+        </div>
+      )}
+      <main style={{ display: "flex", flexDirection: "column", gap: "var(--sp-5)", padding: "var(--sp-5)", maxWidth: 1320, margin: "0 auto" }}>
+        <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: "var(--sp-4)", flexWrap: "wrap" }}>
+          <div style={{ display: "flex", alignItems: "baseline", gap: 14 }}>
+            <h1 className="hud-display hud-decode" style={{ fontSize: 21, color: "var(--text-1)", margin: 0 }}>CHARGE BAYS</h1>
+            <span style={LABEL}>{pad2(cs.length)} SIMULATED CONNECTORS</span>
+            {active > 0 && <Chip label="LIVE SESSION" tone="green" />}
+          </div>
+          <div style={{ display: "flex", gap: "var(--sp-6)" }}>
+            <MonoStat value={kw(total)} unit="KW" label="SITE DRAW" tone={active ? "gold" : "text"} size="sm" />
+            <MonoStat value={(energy / 1000).toFixed(2)} unit="KWH" label="DELIVERED" tone="ice" size="sm" />
+            <MonoStat value={pad2(active)} label="CHARGING" tone={active ? "green" : "text"} size="sm" />
+          </div>
+        </div>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(440px,100%),1fr))", gap: "var(--sp-4)", alignItems: "start" }}>
+          {cs.map((c) => <Bay key={c.id} store={store} c={c} />)}
+        </div>
+        <Trace log={store.state.log} />
+      </main>
+      <SettingsDrawer store={store} open={open} onClose={() => setOpen(false)} />
+    </div>
+  );
 }

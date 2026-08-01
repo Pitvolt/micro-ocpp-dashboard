@@ -1,11 +1,7 @@
-import App from "./components/App.js"
-
-import "./css/kube.css";
-import "./css/custom.css";
-import "./css/layout.css";
-
-import "./css/vars.css";
-
 import { h, render } from "preact";
+import "./css/tokens.css";
+import App from "./components/App";
+import DataService from "./DataService";
+import { CockpitStore } from "./store.mjs";
 
-render(<App />, document.getElementById("app"));
+render(<App store={new CockpitStore(DataService)} />, document.getElementById("app"));
