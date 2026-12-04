@@ -38,20 +38,20 @@ export default function App({ store }) {
           </span>
         </div>
       )}
-      <main style={{ display: "flex", flexDirection: "column", gap: "var(--sp-5)", padding: "var(--sp-5)", maxWidth: 1320, margin: "0 auto" }}>
-        <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: "var(--sp-4)", flexWrap: "wrap" }}>
-          <div style={{ display: "flex", alignItems: "baseline", gap: 14 }}>
+      <main className="app-main" style={{ display: "flex", flexDirection: "column", gap: "var(--sp-5)", padding: "var(--sp-5)", maxWidth: 1320, margin: "0 auto" }}>
+        <div className="app-head" style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: "var(--sp-4)", flexWrap: "wrap" }}>
+          <div className="app-title" style={{ display: "flex", alignItems: "baseline", gap: 14 }}>
             <h1 className="hud-display hud-decode" style={{ fontSize: 21, color: "var(--text-1)", margin: 0 }}>CHARGE BAYS</h1>
             <span style={LABEL}>{pad2(cs.length)} SIMULATED CONNECTORS</span>
             {active > 0 && <Chip label="LIVE SESSION" tone="green" />}
           </div>
-          <div style={{ display: "flex", gap: "var(--sp-6)" }}>
+          <div className="app-stats" style={{ display: "flex", gap: "var(--sp-6)" }}>
             <MonoStat value={kw(total)} unit="KW" label="SITE DRAW" tone={active ? "gold" : "text"} size="sm" />
             <MonoStat value={(energy / 1000).toFixed(2)} unit="KWH" label="DELIVERED" tone="ice" size="sm" />
             <MonoStat value={pad2(active)} label="CHARGING" tone={active ? "green" : "text"} size="sm" />
           </div>
         </div>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(440px,100%),1fr))", gap: "var(--sp-4)", alignItems: "start" }}>
+        <div className="bay-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(440px,100%),1fr))", gap: "var(--sp-4)", alignItems: "start" }}>
           {cs.map((c) => <Bay key={c.id} store={store} c={c} />)}
         </div>
         <Trace log={store.state.log} />

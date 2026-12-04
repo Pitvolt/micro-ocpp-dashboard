@@ -7,11 +7,11 @@ export function TopStrip({ store, onSettings }) {
   const b = store.state.backend;
   const down = store.state.link === "down";
   return (
-    <header style={{ minHeight: "var(--strip-h)", display: "flex", alignItems: "center", gap: "var(--sp-4)", padding: "0 var(--sp-4)", background: "var(--bg-1)", borderBottom: "1px solid var(--hairline)", position: "sticky", top: 0, zIndex: 20 }}>
+    <header className="top-strip" style={{ minHeight: "var(--strip-h)", display: "flex", alignItems: "center", gap: "var(--sp-4)", padding: "0 var(--sp-4)", background: "var(--bg-1)", borderBottom: "1px solid var(--hairline)", position: "sticky", top: 0, zIndex: 20 }}>
       <span className="hud-display" style={{ fontSize: 12, color: "var(--text-1)", whiteSpace: "nowrap" }}>MICROOCPP SIM<span style={{ color: "var(--gold)" }}>·</span></span>
       <span className="strip-min" style={{ ...LABEL, color: "var(--text-3)", whiteSpace: "nowrap" }}>OCPP 1.6J CHARGE POINT</span>
       <div className="strip-min" style={{ width: 1, height: 16, background: "var(--hairline)" }}></div>
-      <span style={{ ...MONO, fontSize: 11, color: down ? "var(--red)" : "var(--text-2)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{b.backendUrl}</span>
+      <span className="top-url" style={{ ...MONO, fontSize: 11, color: down ? "var(--red)" : "var(--text-2)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{b.backendUrl}</span>
       <span style={{ ...MONO, fontSize: 11, color: "var(--gold)", whiteSpace: "nowrap" }}>{b.chargeBoxId}</span>
       <div style={{ flex: 1 }}></div>
       <div style={{ display: "flex", alignItems: "center", gap: "var(--sp-4)" }}>

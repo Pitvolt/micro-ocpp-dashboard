@@ -246,3 +246,27 @@ a:hover { color: var(--gold); }
 .trace::-webkit-scrollbar { width: 8px; }
 .trace::-webkit-scrollbar-thumb { background: var(--hairline-strong); }
 button { font: inherit; }
+
+/* Phone layout (<= 600px): rearrange only; desktop is untouched. Inline styles
+   need !important to be overridden. */
+@media (max-width: 600px) {
+  html, body { max-width: 100%; overflow-x: hidden; }
+  .top-strip { flex-wrap: wrap; row-gap: 6px; padding: 6px var(--sp-3) !important; }
+  .top-strip > div:last-child { flex-wrap: wrap; gap: var(--sp-3) !important; }
+  .top-url { min-width: 0; flex: 1 1 100%; order: 5; }
+  .app-main { padding: var(--sp-3) !important; gap: var(--sp-4) !important; }
+  .app-head, .app-title { flex-direction: column; align-items: flex-start !important; gap: var(--sp-3) !important; }
+  .app-title { flex-wrap: wrap; gap: var(--sp-2) !important; }
+  .app-stats { width: 100%; justify-content: space-between; gap: var(--sp-3) !important; }
+  .app-main > * { min-width: 0; max-width: 100%; }
+  .bay-grid { grid-template-columns: minmax(0, 1fr) !important; }
+  .bay-grid > * { min-width: 0; }
+  .bay-head { flex-wrap: wrap; gap: var(--sp-2); }
+  .bay-title { flex-wrap: wrap; gap: 4px 12px !important; }
+  .bay-stats { grid-template-columns: repeat(2, 1fr) !important; }
+  .bay-idtag { flex-wrap: wrap; }
+  .bay-idtag input { min-width: 0; flex: 1 1 140px !important; }
+  button { min-height: 40px; }
+  .trace-row { flex-wrap: wrap; gap: 2px 8px !important; }
+  .trace-line { min-width: 0; overflow-wrap: anywhere; }
+}

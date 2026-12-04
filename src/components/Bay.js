@@ -48,8 +48,8 @@ export function Bay({ store, c }) {
   const charging = isActiveStatus(status);
   return (
     <CornerBracketCard selected={charging} clip tone={charging ? "gold" : "ice"} style={{ display: "flex", flexDirection: "column", gap: "var(--sp-4)" }}>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-        <div style={{ display: "flex", alignItems: "baseline", gap: 12 }}>
+      <div className="bay-head" style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+        <div className="bay-title" style={{ display: "flex", alignItems: "baseline", gap: 12 }}>
           <span className="hud-display" style={{ fontSize: 13, color: "var(--text-1)" }}>CONNECTOR {String(c.id).padStart(2, "0")}</span>
           <span style={{ ...MONO, fontSize: 11, color: "var(--text-3)" }}>TYPE 2 · {(c.maxPower / 1000).toFixed(1)} KW LIMIT</span>
         </div>
@@ -58,7 +58,7 @@ export function Bay({ store, c }) {
 
       <FlowScene status={status} plugged={c.evPlugged} />
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: "var(--sp-3)" }}>
+      <div className="bay-stats" style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: "var(--sp-3)" }}>
         <MonoStat value={kw(c.power)} unit="KW" label="POWER" tone={charging ? "gold" : "text"} size="sm" />
         <MonoStat value={kwh(c.energy)} unit="KWH" label="ENERGY" tone="ice" size="sm" />
         <MonoStat value={amps(c.current)} unit="A" label="CURRENT" tone="text" size="sm" />
@@ -89,7 +89,7 @@ export function Bay({ store, c }) {
             <Toggle name="EVREADY" on={c.evReady} onClick={() => store.toggle(c.id, "evReady")} />
             <Toggle name="EVSEREADY" on={c.evseReady} onClick={() => store.toggle(c.id, "evseReady")} />
           </div>
-          <div style={{ display: "flex", gap: "var(--sp-2)", alignItems: "center" }}>
+          <div className="bay-idtag" style={{ display: "flex", gap: "var(--sp-2)", alignItems: "center" }}>
             <span style={LABEL}>IDTAG</span>
             <input value={tag} onInput={(e) => setTag(e.target.value)} style={{ ...MONO, flex: 1, fontSize: 12, padding: "6px 8px", color: "var(--text-1)", background: "var(--bg-0)", border: "1px solid var(--hairline)" }} />
             <Button variant="outline" size="sm" onClick={() => store.tapCard(c.id, tag)}>AUTHORISE</Button>
