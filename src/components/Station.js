@@ -1,6 +1,7 @@
 import { h, Fragment } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { actionFor, portrait, wide } from "../lib/charger.mjs";
+import { defaultTagFor, readerState } from "../lib/reader.mjs";
 import { statusLabel } from "../lib/status.mjs";
 import { kw, kwh, amps, pad2 } from "../lib/format.mjs";
 import { Nozzle } from "./Nozzle";
@@ -40,7 +41,7 @@ function Readout({ c, right, run, disabled }) {
   const active = action === "stop" || action === "return";
   const prompt = {
     plug: ["Plug in to start", `Drag the ${side} plug to the car.`],
-    authorize: ["Tap your card", "Use the RFID reader below."],
+    authorize: ["Tap your card", "Use this bay's RFID reader below."],
     pending: ["Card presented", "Waiting for authorization."],
     wait: ["Stand by", "Check connector diagnostics."],
   }[action];
@@ -87,32 +88,17 @@ function Readout({ c, right, run, disabled }) {
   );
 }
 
-function Reader({ connectors, run, disabled }) {
-  const [id, setId] = useState("");
-  const [tag, setTag] = useState("D7A4-1180");
-  const waiting = connectors.filter((c) => actionFor(c) === "authorize");
-  const target = waiting.find((c) => c.id === id) || waiting[0];
+function Reader({ c, run, online, busy }) {
+  const [tag, setTag] = useState(() => defaultTagFor(c.id));
+  const { waiting, disabled } = readerState(c, tag, { online, busy });
   return (
     <Fragment>
-      {target && (
+      {waiting && (
         <div className="tag">
-          {waiting.length > 1 && (
-            <select
-              aria-label="Connector"
-              value={target.id}
-              onChange={(e) => setId(e.target.value)}
-            >
-              {waiting.map((c) => (
-                <option key={c.id} value={c.id}>
-                  Bay {c.id}
-                </option>
-              ))}
-            </select>
-          )}
           <label>
             RFID{" "}
             <input
-              aria-label="Card ID"
+              aria-label={"Card ID bay " + c.id}
               value={tag}
               maxLength={20}
               onInput={(e) => setTag(e.target.value)}
@@ -121,15 +107,14 @@ function Reader({ connectors, run, disabled }) {
         </div>
       )}
       <button
-        id="reader"
-        className={target ? "ready" : ""}
-        disabled={!target || disabled || !tag.trim()}
-        onClick={() => run(target, "tapCard", tag.trim())}
+        className={waiting ? "reader ready" : "reader"}
+        disabled={disabled}
+        onClick={() => run(c, "tapCard", tag.trim())}
       >
         <svg viewBox="0 0 40 40" aria-hidden="true">
           <path d="M7 15q4 5 0 10M14 11q7 9 0 18M21 7q10 13 0 26M28 3q13 17 0 34" />
         </svg>
-        {target ? "Tap RFID card · " + pad2(target.id) : "RFID reader"}
+        {waiting ? "Tap RFID card · " + pad2(c.id) : "RFID reader " + pad2(c.id)}
       </button>
     </Fragment>
   );
@@ -201,19 +186,16 @@ export function Station({
         </small>
       </div>
       {connectors.map((c, i) => (
-        <Readout
-          key={c.id}
-          c={c}
-          right={i === 1}
-          run={run}
-          disabled={!online || busy[c.id]}
-        />
+        <div className="bay-card" key={c.id}>
+          <Readout
+            c={c}
+            right={i === 1}
+            run={run}
+            disabled={!online || busy[c.id]}
+          />
+          <Reader c={c} run={run} online={online} busy={busy[c.id]} />
+        </div>
       ))}
-      <Reader
-        connectors={connectors}
-        run={run}
-        disabled={!online || Object.values(busy).some(Boolean)}
-      />
     </section>
   );
   return (
