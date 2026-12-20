@@ -133,3 +133,16 @@ test("actions append wire-trace entries, capped at 60", async () => {
   await store.plugIn("1");
   assert.ok(store.state.log[0].line.includes("POST /connector/1/evse"));
 });
+
+test("tethered drag readies both ends after unplug without presenting a card", async () => {
+  const api = fakeApi(baseRoutes());
+  const store = new CockpitStore(api);
+  await store.init();
+  await store.unplug("2");
+  await store.connectTethered("2");
+  assert.deepEqual(api.calls.at(-1), ["POST", "/connector/2/evse", {
+    evPlugged: true, evReady: true, evsePlugged: true, evseReady: true,
+  }]);
+  assert.equal(store.connector("2").transactionId, -1);
+  assert.equal(store.connector("1").evPlugged, false);
+});
