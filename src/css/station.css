@@ -221,7 +221,7 @@
   align-items: center;
   font: 18px geist;
 }
-.station #reader {
+.station .reader {
   display: flex;
   justify-content: center;
   gap: 18px;
@@ -234,21 +234,21 @@
   margin-top: 12px;
   height: 61px;
 }
-.station #reader svg {
+.station .reader svg {
   width: 34px;
   stroke: var(--y);
   fill: none;
   stroke-width: 2.6;
   stroke-linecap: round;
 }
-.station #reader.ready {
+.station .reader.ready {
   background: var(--y);
   color: black;
 }
-.station #reader.ready svg {
+.station .reader.ready svg {
   stroke: black;
 }
-.station #reader:active {
+.station .reader:active {
   transform: scale(0.98);
 }
 .station .gun {
@@ -553,14 +553,14 @@
     margin-top: 6px;
     font-size: 13px;
   }
-  .station #reader {
+  .station .reader {
     gap: 12px;
     border-radius: 17px;
     font-size: 16px;
     margin: 0;
     height: 50px;
   }
-  .station #reader svg {
+  .station .reader svg {
     width: 28px;
   }
   .station footer {
@@ -595,7 +595,7 @@
   .station #screen {
     gap: 7px;
   }
-  .station #reader {
+  .station .reader {
     height: 46px;
   }
 }
