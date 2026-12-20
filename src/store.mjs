@@ -111,6 +111,14 @@ export class CockpitStore {
     this.emit();
   }
 
+  // A docked gun is tethered. Fresh simulators start with both charger
+  // flags off, and unplug clears readiness again. OCPP still gates power.
+  connectTethered(id) {
+    return this.postEvse(id, {
+      evPlugged: true, evReady: true, evsePlugged: true, evseReady: true,
+    });
+  }
+
   plugIn(id) { return this.postEvse(id, { evPlugged: true, evReady: true }); }
   unplug(id) { return this.postEvse(id, { evPlugged: false, evReady: false, evseReady: false }); }
   toggle(id, key) {

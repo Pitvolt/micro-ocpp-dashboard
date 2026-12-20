@@ -1,5 +1,6 @@
 import { h } from "preact";
 import { useEffect, useReducer, useState } from "preact/hooks";
+import { Station } from "./Station";
 import { TopStrip } from "./TopStrip";
 import { Trace } from "./Trace";
 import { Bay } from "./Bay";
@@ -11,6 +12,7 @@ import IForbidden from "./icons/IForbidden.svg";
 
 export default function App({ store }) {
   const [, bump] = useReducer((n) => n + 1, 0);
+  const [diagnostics, setDiagnostics] = useState(false);
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -27,8 +29,19 @@ export default function App({ store }) {
   const total = cs.reduce((a, c) => a + (c.power || 0), 0);
   const energy = cs.reduce((a, c) => a + (c.energy || 0), 0);
 
+  if (!diagnostics) {
+    return (
+      <div>
+        <Station store={store} total={total} energy={energy} active={active}
+          onDiagnostics={() => setDiagnostics(true)} onSettings={() => setOpen(true)} />
+        <SettingsDrawer store={store} open={open} onClose={() => setOpen(false)} />
+      </div>
+    );
+  }
+
   return (
     <div className="hud-grid-bg" style={{ minHeight: "100vh", background: "var(--bg-0)" }}>
+      <button className="back-to-station" onClick={() => setDiagnostics(false)}>← Back to charger</button>
       <TopStrip store={store} onSettings={() => setOpen(true)} />
       {down && (
         <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px var(--sp-4)", background: "var(--red-dim)", borderBottom: "1px solid var(--red)" }}>

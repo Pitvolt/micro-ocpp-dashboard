@@ -45,7 +45,7 @@ module.exports = {
                 use: ['@svgr/webpack'],
             },
             {
-                test: /\.woff2$/,
+                test: /\.(woff2|webp)$/,
                 type: "asset/inline",
             },
             {
